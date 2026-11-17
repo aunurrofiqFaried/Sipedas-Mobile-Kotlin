@@ -57,6 +57,7 @@ private fun warnaTingkat(t: String): Color = when (t) {
 fun DashboardPimpinanIsi(
     data: DashboardPimpinan,
     onBukaKepatuhan: () -> Unit,
+    menu: List<ItemMenu> = emptyList(),
     modifier: Modifier = Modifier,
     nama: String = "Pimpinan",
     belumDibaca: Int = 0,
@@ -70,6 +71,7 @@ fun DashboardPimpinanIsi(
     ) {
         HeroPimpinan(nama, data, belumDibaca, onBukaPengumuman)
         BagianPeringatan(data.peringatan, onBukaKepatuhan)
+        MenuPantauan(menu)
         BagianKpi(data)
         BagianKehadiran(data.absensi)
 

@@ -28,6 +28,7 @@ fun PimpinanScreen(
     belumDibaca: Int,
     onBukaPengumuman: () -> Unit,
     onBukaKepatuhan: () -> Unit,
+    menu: List<ItemMenu> = emptyList(),
     modifier: Modifier = Modifier,
     viewModel: PimpinanViewModel = viewModel(
         key = "pimpinan-${session.token}",
@@ -70,6 +71,7 @@ fun PimpinanScreen(
             is PimpinanState.Success -> DashboardPimpinanIsi(
                 data = s.data,
                 onBukaKepatuhan = onBukaKepatuhan,
+                menu = menu,
                 nama = session.name.substringBefore(' ').substringBefore(','),
                 belumDibaca = belumDibaca,
                 onBukaPengumuman = onBukaPengumuman,

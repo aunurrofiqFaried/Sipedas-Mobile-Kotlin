@@ -77,6 +77,11 @@ import com.sipedas.app.ui.util.adalahPimpinan
 import com.sipedas.app.ui.util.berandaAwal
 import com.sipedas.app.ui.util.daftarBeranda
 import com.sipedas.app.ui.util.punyaPeran
+import androidx.compose.material.icons.filled.EditNote
+import androidx.compose.material.icons.filled.Groups
+import com.sipedas.app.ui.pimpinan.DataGuruScreen
+import com.sipedas.app.ui.pimpinan.DetailGuruScreen
+import com.sipedas.app.ui.pimpinan.ItemMenu
 
 object Routes {
     // Satu tujuan navigasi yang berisi kelima tab (digeser dengan pager)
@@ -107,6 +112,8 @@ object Routes {
     const val KAPRODI = "kaprodi"
     const val KEPATUHAN = "pimpinan/kepatuhan"
     const val KEPATUHAN_GURU = "pimpinan/kepatuhan/{guruId}?dari={dari}&sampai={sampai}"
+    const val DATA_GURU = "pimpinan/guru"
+    const val DATA_GURU_DETAIL = "pimpinan/guru/{guruId}"
 }
 
 private val tabGuru = listOf(
@@ -133,6 +140,15 @@ private val geser = tween<IntOffset>(durationMillis = 250, easing = FastOutSlowI
 @Composable
 fun AppNavHost(session: Session, onLogout: () -> Unit) {
     val nav = rememberNavController()
+    // Pintu masuk layar pantauan, dipakai beranda pimpinan dan kaprodi
+    val menuPantauan = listOf(
+        ItemMenu("Data guru", "Beban mengajar, wali kelas, dan piket", Icons.Filled.Groups) {
+            nav.navigate(Routes.DATA_GURU)
+        },
+        ItemMenu("Kepatuhan jurnal", "Pantau pengisian jurnal mengajar guru", Icons.Filled.EditNote) {
+            nav.navigate(Routes.KEPATUHAN)
+        },
+    )
     val backStack by nav.currentBackStackEntryAsState()
     val rute = backStack?.destination?.route
     val daftarBeranda = remember(session.token, session.roles, session.kaprodiKode) { session.daftarBeranda() }
@@ -247,13 +263,14 @@ fun AppNavHost(session: Session, onLogout: () -> Unit) {
                                 belumDibaca = pengumuman.belumDibaca,
                                 onBukaPengumuman = pengumuman::bukaPanel,
                                 onBukaKepatuhan = { nav.navigate(Routes.KEPATUHAN) },
+                                menu = menuPantauan,
                             )
 
                             Routes.KAPRODI -> KaprodiScreen(
                                 session = session,
                                 belumDibaca = pengumuman.belumDibaca,
                                 onBukaPengumuman = pengumuman::bukaPanel,
-                                onBukaKepatuhan = { nav.navigate(Routes.KEPATUHAN) },
+                                menu = menuPantauan,
                             )
 
                             Routes.ABSENSI -> KelasAbsensiScreen(
@@ -425,6 +442,24 @@ fun AppNavHost(session: Session, onLogout: () -> Unit) {
                         guruId = guruId,
                         dari = entry.arguments?.getString("dari"),
                         sampai = entry.arguments?.getString("sampai"),
+                        onBack = { nav.popBackStack() },
+                    )
+                }
+
+                composable(Routes.DATA_GURU) {
+                    DataGuruScreen(
+                        onBack = { nav.popBackStack() },
+                        onBukaGuru = { id -> nav.navigate("pimpinan/guru/$id") },
+                    )
+                }
+                composable(
+                    route = Routes.DATA_GURU_DETAIL,
+                    arguments = listOf(navArgument("guruId") { type = NavType.IntType }),
+                ) { entry ->
+                    val guruId = entry.arguments?.getInt("guruId") ?: return@composable
+
+                    DetailGuruScreen(
+                        guruId = guruId,
                         onBack = { nav.popBackStack() },
                     )
                 }

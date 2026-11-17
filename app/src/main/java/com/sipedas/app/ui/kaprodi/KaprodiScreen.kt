@@ -1,6 +1,5 @@
 package com.sipedas.app.ui.kaprodi
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,13 +18,15 @@ import androidx.compose.ui.unit.dp
 import com.sipedas.app.data.local.Session
 import com.sipedas.app.ui.components.GlassCard
 import com.sipedas.app.ui.pengumuman.LoncengPengumuman
+import com.sipedas.app.ui.pimpinan.ItemMenu
+import com.sipedas.app.ui.pimpinan.MenuPantauan
 
 @Composable
 fun KaprodiScreen(
     session: Session,
     belumDibaca: Int,
     onBukaPengumuman: () -> Unit,
-    onBukaKepatuhan: () -> Unit,
+    menu: List<ItemMenu>,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -60,22 +61,6 @@ fun KaprodiScreen(
             }
         }
 
-        GlassCard(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(end = 8.dp)
-                .clickable(onClick = onBukaKepatuhan),
-        ) {
-            Text(
-                "Kepatuhan jurnal guru",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-            )
-            Text(
-                "Pantau jurnal mengajar guru di jurusan",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+        MenuPantauan(menu, Modifier.padding(end = 8.dp))
     }
 }

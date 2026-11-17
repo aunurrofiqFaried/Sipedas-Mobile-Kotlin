@@ -43,6 +43,8 @@ import com.sipedas.app.data.model.DashboardPimpinan
 import com.sipedas.app.data.model.KepatuhanJurnalResponse
 import com.sipedas.app.data.model.DetailKepatuhan
 import com.sipedas.app.data.model.SimpanPengumumanRequest
+import com.sipedas.app.data.model.DataGuruResponse
+import com.sipedas.app.data.model.DetailGuruResponse
 import retrofit2.http.DELETE
 import retrofit2.http.PUT
 
@@ -163,4 +165,10 @@ interface ApiService {
         @Query("dari") dari: String? = null,
         @Query("sampai") sampai: String? = null,
     ): DetailKepatuhan
+
+    @GET("pimpinan/guru")
+    suspend fun dataGuru(): DataGuruResponse
+
+    @GET("pimpinan/guru/{id}")
+    suspend fun detailGuru(@Path("id") id: Int): DetailGuruResponse
 }
