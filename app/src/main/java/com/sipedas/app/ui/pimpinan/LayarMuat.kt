@@ -35,6 +35,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.sipedas.app.data.api.toUserMessage
 import kotlinx.coroutines.launch
 import retrofit2.HttpException
+import androidx.compose.foundation.layout.BoxScope
 
 /* ---------- Keadaan muat data ---------- */
 
@@ -99,13 +100,10 @@ class MuatViewModel<T>(private val ambil: suspend () -> T) : ViewModel() {
 fun <T> LayarMuat(
     viewModel: MuatViewModel<T>,
     modifier: Modifier = Modifier,
+    tarik: Boolean = true,
     isi: @Composable (T) -> Unit,
 ) {
-    PullToRefreshBox(
-        isRefreshing = viewModel.refreshing,
-        onRefresh = viewModel::muatUlang,
-        modifier = modifier.fillMaxSize(),
-    ) {
+    val konten: @Composable BoxScope.() -> Unit = {
         when (val s = viewModel.state) {
             Muat.Loading -> Box(
                 Modifier.fillMaxSize(),
@@ -132,6 +130,17 @@ fun <T> LayarMuat(
 
             is Muat.Success -> isi(s.data)
         }
+    }
+
+    if (tarik) {
+        PullToRefreshBox(
+            isRefreshing = viewModel.refreshing,
+            onRefresh = viewModel::muatUlang,
+            modifier = modifier.fillMaxSize(),
+            content = konten,
+        )
+    } else {
+        Box(modifier.fillMaxSize(), content = konten)
     }
 }
 

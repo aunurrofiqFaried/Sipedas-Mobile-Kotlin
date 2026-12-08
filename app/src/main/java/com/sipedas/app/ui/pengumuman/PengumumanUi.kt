@@ -60,6 +60,7 @@ private val warnaPenting = Color(0xFFDC2626)
 // Ikon lonceng di pojok kanan atas; lingkaran merah berisi jumlah yang belum dibaca
 // Ikon lonceng di pojok kanan atas; lencana merah berisi jumlah yang belum dibaca
 // Ikon lonceng mengambang di pojok kanan atas, tanpa latar
+// Ikon lonceng mengambang di pojok kanan atas, tanpa latar; lencana merah berisi jumlah yang belum dibaca
 @Composable
 fun LoncengPengumuman(
     belumDibaca: Int,
@@ -68,19 +69,26 @@ fun LoncengPengumuman(
     tint: Color = MaterialTheme.colorScheme.primary,
 ) {
     Box(
-        modifier = modifier
-            .size(48.dp)
-            .clip(CircleShape) // membatasi riak sentuhan agar bundar
-            .clickable(onClick = onClick),
+        modifier = modifier.size(48.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(
-            Icons.Filled.Notifications,
-            contentDescription = "Pengumuman",
-            tint = tint,
-            modifier = Modifier.size(28.dp),
-        )
+        // Hanya area ikon yang dipotong bundar, supaya riak sentuhan tetap bulat
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .clip(CircleShape)
+                .clickable(onClick = onClick),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                Icons.Filled.Notifications,
+                contentDescription = "Pengumuman",
+                tint = tint,
+                modifier = Modifier.size(28.dp),
+            )
+        }
 
+        // Lencana berada di luar kotak yang dipotong, jadi pojoknya tidak lagi terpotong
         if (belumDibaca > 0) {
             Box(
                 modifier = Modifier
@@ -90,6 +98,7 @@ fun LoncengPengumuman(
                     .clip(CircleShape)
                     .background(warnaPenting)
                     .border(2.dp, Color.White, CircleShape)
+                    .clickable(onClick = onClick)
                     .padding(horizontal = 4.dp),
                 contentAlignment = Alignment.Center,
             ) {

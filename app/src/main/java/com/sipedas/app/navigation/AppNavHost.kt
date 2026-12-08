@@ -82,6 +82,13 @@ import androidx.compose.material.icons.filled.Groups
 import com.sipedas.app.ui.pimpinan.DataGuruScreen
 import com.sipedas.app.ui.pimpinan.DetailGuruScreen
 import com.sipedas.app.ui.pimpinan.ItemMenu
+import androidx.compose.material.icons.filled.FactCheck
+import com.sipedas.app.ui.pimpinan.KehadiranScreen
+import com.sipedas.app.ui.pimpinan.DetailKehadiranScreen
+import androidx.compose.material.icons.filled.CalendarMonth
+import com.sipedas.app.ui.pimpinan.JadwalSekolahScreen
+import androidx.compose.material.icons.filled.CalendarMonth
+import com.sipedas.app.ui.pimpinan.JadwalSekolahScreen
 
 object Routes {
     // Satu tujuan navigasi yang berisi kelima tab (digeser dengan pager)
@@ -114,6 +121,9 @@ object Routes {
     const val KEPATUHAN_GURU = "pimpinan/kepatuhan/{guruId}?dari={dari}&sampai={sampai}"
     const val DATA_GURU = "pimpinan/guru"
     const val DATA_GURU_DETAIL = "pimpinan/guru/{guruId}"
+    const val KEHADIRAN = "pimpinan/kehadiran"
+    const val KEHADIRAN_KELAS = "pimpinan/kehadiran/{kelasId}?tanggal={tanggal}"
+    const val JADWAL_SEKOLAH = "pimpinan/jadwal"
 }
 
 private val tabGuru = listOf(
@@ -142,11 +152,17 @@ fun AppNavHost(session: Session, onLogout: () -> Unit) {
     val nav = rememberNavController()
     // Pintu masuk layar pantauan, dipakai beranda pimpinan dan kaprodi
     val menuPantauan = listOf(
+        ItemMenu("Kehadiran kelas", "Absensi dan sholat seluruh kelas per hari", Icons.Filled.FactCheck) {
+            nav.navigate(Routes.KEHADIRAN)
+        },
         ItemMenu("Data guru", "Beban mengajar, wali kelas, dan piket", Icons.Filled.Groups) {
             nav.navigate(Routes.DATA_GURU)
         },
         ItemMenu("Kepatuhan jurnal", "Pantau pengisian jurnal mengajar guru", Icons.Filled.EditNote) {
             nav.navigate(Routes.KEPATUHAN)
+        },
+        ItemMenu("Jadwal sekolah", "Jadwal per hari, per kelas, dan per guru", Icons.Filled.CalendarMonth) {
+            nav.navigate(Routes.JADWAL_SEKOLAH)
         },
     )
     val backStack by nav.currentBackStackEntryAsState()
@@ -462,6 +478,33 @@ fun AppNavHost(session: Session, onLogout: () -> Unit) {
                         guruId = guruId,
                         onBack = { nav.popBackStack() },
                     )
+                }
+
+                composable(Routes.KEHADIRAN) {
+                    KehadiranScreen(
+                        onBack = { nav.popBackStack() },
+                        onBukaKelas = { id, tanggal ->
+                            nav.navigate("pimpinan/kehadiran/$id?tanggal=$tanggal")
+                        },
+                    )
+                }
+                composable(
+                    route = Routes.KEHADIRAN_KELAS,
+                    arguments = listOf(
+                        navArgument("kelasId") { type = NavType.IntType },
+                        navArgument("tanggal") { type = NavType.StringType; nullable = true; defaultValue = null },
+                    ),
+                ) { entry ->
+                    val kelasId = entry.arguments?.getInt("kelasId") ?: return@composable
+
+                    DetailKehadiranScreen(
+                        kelasId = kelasId,
+                        tanggal = entry.arguments?.getString("tanggal"),
+                        onBack = { nav.popBackStack() },
+                    )
+                }
+                composable(Routes.JADWAL_SEKOLAH) {
+                    JadwalSekolahScreen(onBack = { nav.popBackStack() })
                 }
             }
             // Lonceng melayang hanya di tab selain Beranda (di Beranda ia ada di dalam kartu sambutan)

@@ -45,6 +45,12 @@ import com.sipedas.app.data.model.DetailKepatuhan
 import com.sipedas.app.data.model.SimpanPengumumanRequest
 import com.sipedas.app.data.model.DataGuruResponse
 import com.sipedas.app.data.model.DetailGuruResponse
+import com.sipedas.app.data.model.KehadiranResponse
+import com.sipedas.app.data.model.DetailKehadiranResponse
+import com.sipedas.app.data.model.PilihanJadwalResponse
+import com.sipedas.app.data.model.JadwalIndukResponse
+import com.sipedas.app.data.model.JadwalKelasResponse
+import com.sipedas.app.data.model.JadwalGuruResponse
 import retrofit2.http.DELETE
 import retrofit2.http.PUT
 
@@ -171,4 +177,25 @@ interface ApiService {
 
     @GET("pimpinan/guru/{id}")
     suspend fun detailGuru(@Path("id") id: Int): DetailGuruResponse
+
+    @GET("pimpinan/kehadiran")
+    suspend fun kehadiran(@Query("tanggal") tanggal: String? = null): KehadiranResponse
+
+    @GET("pimpinan/kehadiran/{id}")
+    suspend fun detailKehadiran(
+        @Path("id") id: Int,
+        @Query("tanggal") tanggal: String? = null,
+    ): DetailKehadiranResponse
+
+    @GET("pimpinan/jadwal/pilihan")
+    suspend fun jadwalPilihan(): PilihanJadwalResponse
+
+    @GET("pimpinan/jadwal/hari/{hari}")
+    suspend fun jadwalHari(@Path("hari") hari: Int): JadwalIndukResponse
+
+    @GET("pimpinan/jadwal/kelas/{id}")
+    suspend fun jadwalKelas(@Path("id") id: Int): JadwalKelasResponse
+
+    @GET("pimpinan/jadwal/guru/{id}")
+    suspend fun jadwalGuru(@Path("id") id: Int): JadwalGuruResponse
 }
